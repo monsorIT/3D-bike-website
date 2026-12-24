@@ -1,8 +1,8 @@
 /* ============================================================
    APEX R9 — main.js
    Three.js scene + scroll-driven camera choreography
-   Bike: assets/sport-motorcycle.glb (real-world metres, +Y up,
-   facing +Z, origin between the tyres)
+   Bike: assets/sports_bike.glb ("Sports Bike" by Futurealiti,
+   CC BY 4.0) — auto-scaled, auto-grounded, facing +Z
    ============================================================ */
 
 import * as THREE from "three";
@@ -17,10 +17,11 @@ const canvas = document.getElementById("scene");
 const loaderEl = document.getElementById("loader");
 const loaderFill = document.getElementById("loader-fill");
 const loaderPct = document.getElementById("loader-pct");
-const track = document.getElementById("track");
 const progressFill = document.getElementById("progress-fill");
 const stageNumEl = document.getElementById("stage-num");
 const stageNameEl = document.getElementById("stage-name");
+const navLinks = [...document.querySelectorAll(".nav a")];
+const NAV_MAP = { 3: "#meter", 4: "#specs", 5: "#cta" }; // stage idx -> href
 
 const STAGE_NAMES = ["Overview", "Design", "Engine", "Cockpit", "Performance", "Own it"];
 
@@ -39,6 +40,7 @@ let userRotY = 0;      // user-applied Y rotation
 let rotVel = 0;        // spin inertia (rad/frame)
 let dragging = false;
 let resetLerp = false; // returning to 0 after double-click
+let dragAnchor = 0;
 let keyframes = [];          // camera keyframes (built from bike bbox)
 let dashPoint = new THREE.Vector3();
 let distScale = 1;           // portrait screens push camera back
@@ -235,7 +237,9 @@ function loadBike(onReady) {
     },
     (err) => {
       console.error("GLB load error:", err);
-      loaderPct.textContent = "Could not load bike model";
+      loaderPct.textContent = "Model failed — showing text version";
+      // Don't trap the visitor on the loading screen: reveal the text site
+      setTimeout(() => onReady(), 1800);
     }
   );
 }
@@ -296,7 +300,6 @@ function buildCameraKeyframes() {
 const tmpPos = new THREE.Vector3();
 const tmpTgt = new THREE.Vector3();
 const tmpA = new THREE.Vector3();
-const tmpB = new THREE.Vector3();
 
 function evaluateCamera(p) {
   if (!keyframes.length) return;
@@ -409,7 +412,7 @@ function animate() {
     dust.position.y = Math.sin(t * 0.35) * 0.06;
   }
 
-  // UI: progress bar + stage indicator
+  // UI: progress bar + stage indicator + nav active state
   if (progressFill) progressFill.style.transform = `scaleX(${scrollP})`;
   const stageIdx = Math.min(5, Math.floor(scrollP * 5.999));
   if (stageNameEl) {
@@ -418,6 +421,12 @@ function animate() {
       stageNumEl.textContent = num;
       stageNameEl.textContent = STAGE_NAMES[stageIdx];
     }
+  }
+  if (navLinks.length) {
+    const href = NAV_MAP[stageIdx];
+    navLinks.forEach((a) =>
+      a.classList.toggle("active", href === a.getAttribute("href"))
+    );
   }
 
   // Subtle camera breathing
@@ -493,17 +502,6 @@ function initUI() {
       btn.style.transform = "";
     });
   }
-
-  // Nav active state follows the current stage
-  const navLinks = [...document.querySelectorAll(".nav a")];
-  const navMap = { 3: "#meter", 4: "#specs", 5: "#cta" }; // stage idx -> href
-  const updateNav = () => {
-    const idx = Math.min(5, Math.floor(scrollP * 5.999));
-    navLinks.forEach((a) =>
-      a.classList.toggle("active", navMap[idx] === a.getAttribute("href"))
-    );
-  };
-  if (navLinks.length) setInterval(updateNav, 300);
 }
 
 /* ------------------------------------------------------------
@@ -563,6 +561,9 @@ function initCursor() {
   })();
 }
 
+/* ------------------------------------------------------------
+   7b. Text overlays (GSAP ScrollTrigger, scrubbed both ways)
+------------------------------------------------------------ */
 function initTextAnimations() {
   if (!window.gsap || !window.ScrollTrigger) return; // graceful degrade
   gsap.registerPlugin(ScrollTrigger);
@@ -606,19 +607,24 @@ function initTextAnimations() {
 }
 
 /* ------------------------------------------------------------
-   7. Resize / viewport handling
+   8. Resize / viewport handling
 ------------------------------------------------------------ */
+let resizeTimer = 0;
 function onResize() {
   const aspect = window.innerWidth / window.innerHeight;
   distScale = aspect < 0.9 ? 1.5 : aspect < 1.3 ? 1.15 : 1;
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  if (window.ScrollTrigger) ScrollTrigger.refresh();
+  // ScrollTrigger.refresh() is expensive — debounce continuous resizes
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  }, 200);
 }
 
 /* ------------------------------------------------------------
-   7b. Drag-to-rotate the bike (hero stage only, mouse devices)
+   9. Drag-to-rotate the bike (hero stage only, mouse devices)
 ------------------------------------------------------------ */
 function initDragRotate() {
   if (!window.matchMedia("(pointer: fine)").matches) return;
@@ -654,6 +660,18 @@ function initDragRotate() {
     document.body.classList.remove("dragging");
     cursor && cursor.classList.remove("dragging");
   });
+  // Never get stuck in drag mode: pointer cancelled (alt-tab, touch glitch)
+  // or the window losing focus mid-drag both release the bike
+  window.addEventListener("pointercancel", () => {
+    dragging = false;
+    document.body.classList.remove("dragging");
+    cursor && cursor.classList.remove("dragging");
+  });
+  window.addEventListener("blur", () => {
+    dragging = false;
+    document.body.classList.remove("dragging");
+    cursor && cursor.classList.remove("dragging");
+  });
 
   // Double-click: glide back to the hero angle
   document.addEventListener("dblclick", (e) => {
@@ -673,10 +691,9 @@ function initDragRotate() {
     );
   });
 }
-let dragAnchor = 0;
 
 /* ------------------------------------------------------------
-   8. Fallback if WebGL is unavailable
+   10. Fallback if WebGL is unavailable
 ------------------------------------------------------------ */
 function showFallback() {
   const div = document.createElement("div");
@@ -688,7 +705,7 @@ function showFallback() {
 }
 
 /* ------------------------------------------------------------
-   9. Boot
+   11. Boot
 ------------------------------------------------------------ */
 function boot() {
   try {

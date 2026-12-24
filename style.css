@@ -234,7 +234,7 @@ body {
 
 /* Text alignment per stage */
 .stage-zoom .stage-content { text-align: left; }
-.stage-meter .stage-content { text-align: left; margin-left: auto; text-align: left; }
+.stage-meter .stage-content { text-align: left; }
 .stage-specs .stage-content { text-align: center; width: min(900px, 92vw); }
 .stage-cta { text-align: center; }
 

@@ -3,7 +3,9 @@
 Scroll-driven 3D bike website: hero → zoom → engine → meter (dashboard) close-up → specs → CTA.
 Stack: **Plain HTML/CSS/JS + Three.js + GSAP ScrollTrigger + Lenis** (no build step).
 
-**Main bike model: `assets/sport-motorcycle.glb`** — all scene code loads this file.
+**Main bike model: `assets/sports_bike.glb`** ("Sports Bike" by Futurealiti, CC BY 4.0,
+641k tris) — all scene code loads this file. Previous model kept in the repo
+(`assets/sport-motorcycle.glb`) as a rollback option.
 
 > Check off `[x]` when a task is done. Notes under each task record decisions made.
 
@@ -49,8 +51,8 @@ Stack: **Plain HTML/CSS/JS + Three.js + GSAP ScrollTrigger + Lenis** (no build s
 
 ## 1. Project scaffold
 
-- [x] **1.1 Create `index.html`** — fixed canvas + 5 overlay stages (hero / zoom / meter /
-  specs / CTA) + loading screen + header nav + footer credit.
+- [x] **1.1 Create `index.html`** — fixed canvas + 6 overlay stages (hero / zoom / engine /
+  meter / specs / CTA) + loading screen + header nav + footer credit.
 - [x] **1.2 Create `style.css`** — dark studio theme, Space Grotesk + Inter, responsive
   rules, reduced-motion support.
 - [x] **1.3 Create `main.js`** — Three.js r164 via importmap:
@@ -188,6 +190,16 @@ plays forward AND backward with the scrollbar.
   present), theme-color, favicon.
 - [x] **6.6 Final verification** — headless Chrome pass over all 6 stages,
   zero JS exceptions.
+- [x] **6.7 Final code review (pre-push)** — main.js read end-to-end:
+  - Fixed stale header comment (old model path), duplicate/confused section
+    numbering, removed unused vars (`tmpB`, `track`), moved `dragAnchor` into globals
+  - Nav active-state updated in the render loop (removed the 300 ms `setInterval`)
+  - Resize: ScrollTrigger refresh debounced (200 ms)
+  - Drag: never sticks — `pointercancel` + window `blur` release the bike
+  - GLB failure no longer traps the visitor: loader dismisses after 1.8 s and
+    the text experience still runs
+  - CSS: removed a duplicated `text-align` rule
+  - develop.md stale references synced with the current model & 6-stage structure
 
 ---
 
@@ -196,8 +208,8 @@ plays forward AND backward with the scrollbar.
 | Decision | Choice | Reason |
 |---|---|---|
 | Stack | HTML/CSS/JS + Three.js + GSAP | No build step; best fit for cinematic scroll site |
-| Bike model | vinish.dev sport motorcycle, CC BY 4.0, 85.5k tris | Highest quality with no login required; animation-ready nodes |
-| Model credit | Fine-print "3D model: vinish.dev, CC BY 4.0" in footer | CC BY requires attribution; user name is now the main branding |
+| Bike model | **Futurealiti "Sports Bike" (Sketchfab), CC BY 4.0, 641k tris, 34.6 MB** | User-supplied photoreal file; license verified via embedded metadata. Earlier vinish.dev model kept as rollback |
+| Model credit | Fine-print "Sports Bike by Futurealiti (Sketchfab), CC BY 4.0" in footer | CC BY requires attribution; user name is the main branding |
 | Site author | **Arif Tonoy** — footer + page title | User request |
 | Bike name | APEX R9 (placeholder) | User chose "you invent a name" |
 | Meter text | Drafted by me | User reviews and replaces |

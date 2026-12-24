@@ -29,6 +29,8 @@ scrollbar.
 - Scroll-scrubbed camera choreography (reversible, no snapping)
 - Real-time mirror floor, pulsing accent ring, atmospheric dust motes
 - Cinematic FOV dolly-zoom on the cockpit close-up
+- **Drag-to-rotate** the bike on the hero stage (flick inertia, double-click reset)
+- Rider's-eye cockpit camera — the dash shown exactly as the driver sees it
 - Lenis inertia smooth-scrolling, synced with ScrollTrigger
 - Spec numbers count up; text fades/slides in sync with the camera
 - Custom bike-themed cursor (sprocket ring → wrench on links)
