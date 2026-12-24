@@ -511,6 +511,9 @@ body {
   color: var(--ink-dim);
 }
 
+/* Drag-to-rotate: no accidental text selection while spinning the bike */
+body.dragging { user-select: none; }
+
 /* ---------- Custom cursor (bike-themed) ---------- */
 /* Enabled via html.cursor-on (set on first real mousemove — mouse devices
    always fire one, touch devices never do) */
@@ -549,6 +552,8 @@ html.cursor-on .cursor-dot { display: flex; }
 .cursor-ring { display: block; animation: cursor-spin 7s linear infinite; }
 @keyframes cursor-spin { to { transform: rotate(360deg); } }
 .cursor-wrench { display: none; }
+.cursor.grabbable .cursor-ring { color: var(--accent); }
+.cursor.dragging .cursor-ring { color: var(--accent); opacity: 1; }
 .cursor.hovering .cursor-ring { opacity: 0.5; color: var(--ink); }
 .cursor.hovering .cursor-wrench {
   display: block;

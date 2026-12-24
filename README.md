@@ -61,7 +61,7 @@ Works on Netlify / Vercel / Cloudflare Pages as-is (drag & drop the folder).
 ├── index.html                    # page + 6 scroll stages
 ├── style.css                     # theme, layout, overlays, cursor
 ├── main.js                       # Three.js scene + scroll choreography
-├── assets/sport-motorcycle.glb   # the bike (CC BY 4.0, see credits)
+├── assets/sports_bike.glb        # the bike (Futurealiti, CC BY 4.0, 34.6 MB)
 ├── develop.md                    # full development log / task board
 └── robots.txt
 ```
@@ -75,9 +75,9 @@ Works on Netlify / Vercel / Cloudflare Pages as-is (drag & drop the folder).
 
 ## Credits & license
 
-- **3D model:** ["Sport Motorcycle" by vinish.dev](https://vinish.dev/free-3d-models/) —
+- **3D model:** ["Sports Bike" by Futurealiti (Sketchfab)](https://sketchfab.com/3d-models/sports-bike-a80259b859c842d5824c25c61e0fc421) —
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Attribution is kept
-  in the site footer as required by the license.
+  in the site footer as required by the license. 641k-triangle photoreal model.
 - **Site code:** © 2026 Arif Tonoy — [MIT](LICENSE)
 
 > The bike name, brand and all performance figures are fictional, created for

@@ -24,11 +24,21 @@ const stageNameEl = document.getElementById("stage-name");
 
 const STAGE_NAMES = ["Overview", "Design", "Engine", "Cockpit", "Performance", "Own it"];
 
+/* Which way the loaded bike faces: +1 = front toward +Z, -1 = front toward -Z.
+   (Checked per model — drives the cockpit camera placement.) */
+const MODEL_FACING = 1;
+
 const BG = new THREE.Color("#0a0a0d");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let renderer, scene, camera, bike, bikeParts = {};
 let ring, dust;
+
+/* Drag-to-rotate (hero stage) */
+let userRotY = 0;      // user-applied Y rotation
+let rotVel = 0;        // spin inertia (rad/frame)
+let dragging = false;
+let resetLerp = false; // returning to 0 after double-click
 let keyframes = [];          // camera keyframes (built from bike bbox)
 let dashPoint = new THREE.Vector3();
 let distScale = 1;           // portrait screens push camera back
@@ -181,7 +191,7 @@ function loadBike(onReady) {
   };
 
   gltfLoader.load(
-    "assets/sport-motorcycle.glb",
+    "assets/sports_bike.glb",
     (gltf) => {
       bike = gltf.scene;
       bike.traverse((o) => {
@@ -192,11 +202,22 @@ function loadBike(onReady) {
       });
       scene.add(bike);
 
-      // Collect animation-ready nodes
+      // Auto-fit: normalize scale (~2 m bike length) and ground the bike so
+      // its lowest point sits exactly on the floor — works with any model
+      const box = new THREE.Box3().setFromObject(bike);
+      const size = box.getSize(new THREE.Vector3());
+      if (size.z > 4 || size.z < 0.8) {
+        const s = 2.02 / size.z;
+        bike.scale.setScalar(s);
+        box.setFromObject(bike);
+      }
+      const lifted = new THREE.Box3().setFromObject(bike);
+      bike.position.y -= lifted.min.y;
+
+      // Collect animation-ready nodes (may be absent — code skips missing ones)
       ["Body", "Fork", "Wheel_Front", "Wheel_Rear", "Swingarm", "Side_Stand"]
         .forEach((name) => (bikeParts[name] = bike.getObjectByName(name) || null));
 
-      // Side stand up so the bike sits level on its wheels
       if (bikeParts.Side_Stand) bikeParts.Side_Stand.rotation.x = -1.2;
 
       buildCameraKeyframes();
@@ -230,11 +251,16 @@ function buildCameraKeyframes() {
   const cx = center.x, cy = center.y, cz = center.z;
 
   // Dashboard / instrument cluster: just behind the windscreen, below mirror line
-  dashPoint.set(cx, box.min.y + H * 0.78, box.max.z - L * 0.3);
+  dashPoint.set(
+    cx,
+    box.min.y + H * 0.78,
+    MODEL_FACING > 0 ? box.max.z - L * 0.3 : box.min.z + L * 0.3
+  );
 
   const y0 = box.min.y; // ground line
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const K = (at, pos, tgt) => ({ at, pos, tgt });
+  const F = MODEL_FACING;
 
   keyframes = [
     // STAGE 1 · hero — wide 3/4 front beauty shot, bike low in frame under the title
@@ -249,9 +275,10 @@ function buildCameraKeyframes() {
     K(0.40, V(cx - 0.95, y0 + H * 0.48, cz + 1.3), V(cx, y0 + H * 0.34, cz)),
     K(0.50, V(cx - 0.62, y0 + H * 0.42, cz + 0.95), V(cx, y0 + H * 0.30, cz)),
 
-    // STAGE 4 · meter — look down into the cockpit past the screen (p = 0.60)
-    K(0.60, dashPoint.clone().add(V(0.40, 0.34, 0.62)), dashPoint.clone()),
-    K(0.70, dashPoint.clone().add(V(0.26, 0.30, 0.44)), dashPoint.clone()),
+    // STAGE 4 · meter — RIDER'S-EYE view: camera sits behind the bars at the
+    // driver's eye height, looking forward down at the cluster (p = 0.60)
+    K(0.60, dashPoint.clone().add(V(0.06, 0.30, -0.58 * F)), dashPoint.clone()),
+    K(0.70, dashPoint.clone().add(V(0.04, 0.24, -0.40 * F)), dashPoint.clone()),
 
     // STAGE 5 · specs — pull back to a reveal (p = 0.80)
     K(0.80, V(cx - 2.3, cy + 0.30, cz + 3.4), V(cx, H * 0.48, cz)),
@@ -310,10 +337,28 @@ function idleLife(t, delta, p) {
     : Math.sin(t * 0.6) * 0.02 + meterIn * 0.16 + zoomWindow * Math.sin(t * 2) * 0.05;
   if (bikeParts.Fork) bikeParts.Fork.rotation.y = steer;
 
-  // Gentle body sway so the bike never looks frozen
+  // Gentle body sway so the bike never looks frozen (+ user drag rotation).
+  // The user rotation fades out as you scroll past the hero so the scroll
+  // choreography always meets the bike in its canonical orientation.
+  const rotFactor = 1 - smooth01((p - 0.10) / 0.12);
   if (!reduceMotion) {
-    bike.rotation.y = Math.sin(t * 0.25) * 0.035;
+    bike.rotation.y = userRotY * rotFactor + Math.sin(t * 0.25) * 0.035;
     bike.position.y = Math.sin(t * 0.8) * 0.006;
+  } else {
+    bike.rotation.y = userRotY * rotFactor;
+  }
+
+  // Spin inertia: keeps rotating after release, gliding to a stop
+  if (!dragging) {
+    if (resetLerp) {
+      userRotY += (0 - userRotY) * Math.min(1, delta * 6);
+      if (Math.abs(userRotY) < 0.002) { userRotY = 0; resetLerp = false; }
+    } else if (Math.abs(rotVel) > 0.0004) {
+      userRotY += rotVel;
+      rotVel *= Math.pow(0.93, delta * 60);
+    } else {
+      rotVel = 0;
+    }
   }
 }
 
@@ -567,6 +612,53 @@ function onResize() {
 }
 
 /* ------------------------------------------------------------
+   7b. Drag-to-rotate the bike (hero stage only, mouse devices)
+------------------------------------------------------------ */
+function initDragRotate() {
+  if (!window.matchMedia("(pointer: fine)").matches || reduceMotion) return;
+  const cursor = document.getElementById("cursor");
+
+  canvas.addEventListener("mousedown", (e) => {
+    if (e.button !== 0 || scrollP > 0.1) return; // hero stage only
+    dragging = true;
+    dragAnchor = e.clientX;
+    rotVel = 0;
+    resetLerp = false;
+    document.body.classList.add("dragging");
+    cursor && cursor.classList.add("dragging");
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - dragAnchor;
+    dragAnchor = e.clientX;
+    userRotY += dx * 0.008;
+    rotVel = THREE.MathUtils.clamp(dx * 0.008, -0.22, 0.22); // flick inertia
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (!dragging) return;
+    dragging = false;
+    document.body.classList.remove("dragging");
+    cursor && cursor.classList.remove("dragging");
+  });
+
+  // Double-click: glide back to the hero angle
+  canvas.addEventListener("dblclick", () => {
+    if (scrollP > 0.1) return;
+    resetLerp = true;
+    rotVel = 0;
+  });
+
+  // Show the sprocket ring in accent color when a grab is possible
+  document.addEventListener("mouseover", (e) => {
+    if (!(e.target instanceof Element) || !cursor) return;
+    cursor.classList.toggle("grabbable", e.target === canvas && scrollP < 0.1);
+  });
+}
+let dragAnchor = 0;
+
+/* ------------------------------------------------------------
    8. Fallback if WebGL is unavailable
 ------------------------------------------------------------ */
 function showFallback() {
@@ -599,6 +691,7 @@ function boot() {
     initTextAnimations();
     initUI();
     initCursor();
+    initDragRotate();
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   });
 

@@ -32,9 +32,20 @@ Stack: **Plain HTML/CSS/JS + Three.js + GSAP ScrollTrigger + Lenis** (no build s
   - Dashboard target computed from real bounding box (`dashPoint`, just behind windscreen)
   - `Fork` pivot used for micro-steer; wheels idle-spin, bike sways gently
   - Side stand rotated up so bike sits level on its wheels
-- [ ] **0.3 Prepare model in scene**
-  - Verify scale (bikes are ~2m long), rotation facing, and ground contact.
-  - Check where the meter/dashboard sits so we can aim the camera at it.
+- [x] **0.4 Model swap — photoreal "Sports Bike"** (user-supplied, Dec 24 2026)
+  - File: `assets/sports_bike.glb` (34.6 MB, glTF binary v2, verified)
+  - Source: Sketchfab — "Sports Bike" by **Futurealiti**; license **CC BY 4.0**
+    (embedded in file metadata, checked) → footer credit updated
+  - Specs: **641,501 triangles**, 29 meshes, 22 materials, 2 textures
+    (one 4096², one 2048²) — photoreal, 7.5× the previous model's density
+  - No named Fork/Wheel/Swingarm nodes (flat mesh list) → wheel-spin/fork-steer
+    idle animations auto-skip (code uses getObjectByName || null); body sway remains
+  - Robustness added in `main.js`: auto-normalize scale to ~2 m length and
+    auto-ground the model (lowest point → y = 0) — works for any future swap
+  - Old model kept: `assets/sport-motorcycle.glb` (rollback = one-line change)
+- [ ] **0.5 Optional: web-optimize the new model** — 34.6 MB is heavy; mesh
+  compression (gltfpack / Draco) could cut geometry substantially. Only if
+  load time feels too slow on real connections.
 
 ## 1. Project scaffold
 
@@ -111,6 +122,16 @@ plays forward AND backward with the scrollbar.
   Also guarded the hover detector against non-Element event targets.
   Verified via scripted event tests: move → visible, spurious mouseout → stays
   visible, true window exit → hides, any later mousemove → always recovers.
+- [x] **3.10 Drag-to-rotate the bike** (user request) — hero stage only
+  (`scrollP < 0.1`), mouse devices: click-drag spins the bike with flick inertia
+  (velocity persists after release, damped glide to stop), double-click glides
+  back to the hero angle. Cursor turns accent-red when a grab is possible and
+  while dragging; text selection suppressed during drag. Rotation composes with
+  the idle sway (`userRotY * rotFactor + sway`) and **fades back to the canonical
+  orientation as you scroll past the hero** so the scroll choreography (cockpit
+  camera etc.) always meets the bike where it expects it. Touch devices
+  unaffected (page scroll). Verified via scripted drag events (screenshot showed
+  the bike rotated from its default hero angle).
 
 ## 4. Polish & robustness
 
