@@ -1,0 +1,162 @@
+# Bike 3D Website — Development Log
+
+Scroll-driven 3D bike website: hero → zoom → engine → meter (dashboard) close-up → specs → CTA.
+Stack: **Plain HTML/CSS/JS + Three.js + GSAP ScrollTrigger + Lenis** (no build step).
+
+**Main bike model: `assets/sport-motorcycle.glb`** — all scene code loads this file.
+
+> Check off `[x]` when a task is done. Notes under each task record decisions made.
+
+---
+
+## 0. Assets
+
+- [x] **0.1 Download a bike 3D model**
+  - Final source: **vinish.dev free motorcycle library** (12 bikes, CC BY 4.0, no login,
+    direct download) — chosen after earlier options proved too low-poly
+- [x] **0.2 Upgrade model quality**
+  - **Chosen model: `assets/sport-motorcycle.glb`** (user confirmed)
+    - Fully-faired sports bike, 85,525 triangles, 51 materials, 18 texture maps
+    - 3.6 MB GLB, real-world scale (metres), +Y up, facing +Z, origin between tyres
+    - Animation-ready nodes: `Body`, `Fork`, `Wheel_Front`, `Wheel_Rear`,
+      `Swingarm`, `Side_Stand` (real pivots — wheels roll, fork steers, bike leans)
+    - Includes `dials` texture (1024×512 — actual gauge faces for the meter close-up),
+      carbon, leather, rubber + normal maps
+  - Backup models kept in `assets/` (user may swap later, one-line change):
+    - `street-motorcycle.glb` (88.4k tris, naked roadster, colour dash)
+    - `cafe-racer.glb` (84.1k tris, retro twin, wire wheels)
+    - `cruiser-motorcycle.glb` (84.9k tris, V-twin cruiser)
+  - If ever insufficient: photoreal 4K models on Sketchfab need a free account login
+- [x] **0.3 Prepare model in scene**
+  - Load `assets/sport-motorcycle.glb` via GLTFLoader ✅
+  - Dashboard target computed from real bounding box (`dashPoint`, just behind windscreen)
+  - `Fork` pivot used for micro-steer; wheels idle-spin, bike sways gently
+  - Side stand rotated up so bike sits level on its wheels
+- [ ] **0.3 Prepare model in scene**
+  - Verify scale (bikes are ~2m long), rotation facing, and ground contact.
+  - Check where the meter/dashboard sits so we can aim the camera at it.
+
+## 1. Project scaffold
+
+- [x] **1.1 Create `index.html`** — fixed canvas + 5 overlay stages (hero / zoom / meter /
+  specs / CTA) + loading screen + header nav + footer credit.
+- [x] **1.2 Create `style.css`** — dark studio theme, Space Grotesk + Inter, responsive
+  rules, reduced-motion support.
+- [x] **1.3 Create `main.js`** — Three.js r164 via importmap:
+  ACES tone mapping, RoomEnvironment PBR reflections, key + rim + warm fill lights,
+  soft contact shadow on dark studio floor, fog for depth.
+- [x] **1.4 Local server + smoke test** — `python3 -m http.server 8000`;
+  verified via headless Chrome screenshots at every scroll stage.
+
+## 2. Scroll choreography (core feature)
+
+Scroll container ≈ 500vh; fixed canvas; GSAP timeline with `scrub` so the animation
+plays forward AND backward with the scrollbar.
+
+- [x] **2.1 Define camera keyframes** — all derived from the model's real bounding box
+  so framing survives model swaps; hold-positions aligned to section centres
+  (p = 0 / .25 / .50 / .75 / 1.0).
+- [x] **2.2 Wire scroll-driven camera** — page scroll progress mapped through a
+  piecewise smoothstep keyframe evaluator (camera position + look-at), fully
+  reversible, no snapping.
+- [x] **2.3 Idle motion** — wheels roll (faster during the zoom stage), fork
+  micro-steers toward camera on the meter approach, gentle body sway.
+- [x] **2.4 Scrub smoothing** — smoothstep easing per segment; scrub tween for text.
+- [x] **2.5 Smooth scrolling** — Lenis inertia scroll synced to ScrollTrigger;
+  anchor links glide via lenis.scrollTo; native fallback if Lenis unavailable.
+- [x] **2.6 Cinematic FOV** — camera widens slightly at speed and compresses to
+  ~34° during the cockpit close-up (dolly-zoom feel).
+
+## 3. Text & UI overlays
+
+- [x] **3.1 Hero copy** — APEX R9 + "Born to outrun the road." + scroll hint. ✅
+- [x] **3.2 Meter section copy** — drafted: "Every ride, measured to perfection." +
+  cockpit subtext — awaiting user's own text (task 5.2).
+- [x] **3.3 Specs section** — grid: 1,099cc inline-four / 299 km/h / 3.1 s / 199 kg.
+- [x] **3.4 CTA + footer** — "Book a test ride" button.
+  Footer branding: **"© 2026 Apex Motorcycles — designed by Arif Tonoy"** (user's name,
+  replacing the old credit, per user request). The CC BY 4.0 model license still
+  requires attribution, so the vinish.dev credit remains as 45%-opacity fine print
+  (`credit-model` class). Fully removing it would need a CC0 model swap. ✅
+- [x] **3.5 Sync text animations** — each stage's text fades/slides in and out with
+  scrubbed ScrollTriggers, windows matched to when content is centred on screen.
+- [x] **3.6 Text legibility over the white bike** (user request) — layered text-shadows
+  on titles/subtext, brighter body-text colour, and a soft radial dark vignette
+  (`.stage-content::before`) behind every text block so white type separates from
+  the white fairing without a hard panel.
+- [x] **3.7 Professional polish pass** (researched from Awwwards bike-launch sites:
+  Radian SOTD, Ducati Superleggera scrollytelling) —
+  - New 6th stage **ENGINE** ("The heart of the apex", low side-front camera)
+  - **Lenis inertia smooth-scrolling** synced with ScrollTrigger
+  - Scroll progress bar (top) + stage indicator "04 — Cockpit" (bottom-left)
+  - Spec values **count up** on entry; nav links get active underline + hover animation
+  - **Marquee ticker** divider in specs stage
+  - Feature chips (zoom) + cockpit mini-stats (meter) for richer content
+  - Cinematic FOV dolly-zoom (compresses to 34° on the cockpit close-up)
+  - Magnetic CTA button with shine sweep
+  - Film-grain + vignette overlays, favicon, OG/meta tags
+  - Scene: **mirror floor** (Reflector under dark glass), pulsing red accent ring,
+    drifting dust motes
+- [x] **3.8 Custom cursor** (user request) — default cursor replaced on mouse devices:
+  red dot + trailing **sprocket ring** with inertia; morphs into a **white wrench**
+  over links/buttons. Enabled on first real `mousemove` (touch devices unaffected),
+  `html.cursor-on` class gates the CSS.
+- [x] **3.9 Cursor vanish fix** (user-reported bug) — root causes:
+  1. `document mouseleave` fires spuriously (scrollbar hover, layered elements
+     during Lenis scroll) → custom cursor hid while native cursor was suppressed
+     = nothing at all. Fixed: hide only on true window exit (`mouseout` with no
+     `relatedTarget`, `window blur`), instant recovery via `mouseenter`.
+  2. Red dot was invisible over red surfaces (CTA button) → added a dark halo
+     ring around the dot; hover ring opacity raised 0.25 → 0.5.
+  Also guarded the hover detector against non-Element event targets.
+  Verified via scripted event tests: move → visible, spurious mouseout → stays
+  visible, true window exit → hides, any later mousemove → always recovers.
+
+## 4. Polish & robustness
+
+- [x] **4.1 Loading screen** — byte-level progress %, brand mark, fade-out on ready.
+- [x] **4.2 Responsive** — portrait screens dolly the camera back (distScale), CSS
+  breakpoints for grid/nav/footer; touch scroll drives the same scrub.
+- [x] **4.3 Fallbacks** — WebGL failure → on-page message; GLB failure → loader error
+  text; GSAP missing → camera still works, text stays readable.
+- [ ] **4.4 Performance check** — pixel ratio capped at 2; FPS on a real mid-range
+  device still to verify.
+- [ ] **4.5 Browser test** — desktop verified via headless Chrome (all 5 stages
+  screenshot-checked); Firefox + real mobile still to test.
+
+## 5. Review loop (with user)
+
+- [x] **5.1 First demo** — all 5 scroll stages screenshot-verified via headless Chrome;
+  fixes applied: keyframe/section alignment, floor material, rim-light tint, meter
+  camera aim, text fade windows, red fill light. **Awaiting user review.**
+- [ ] **5.2 Replace drafted copy** with user's real text (meter section + bike name).
+- [ ] **5.3 User feedback iteration** — colors, camera moves, pacing.
+
+## 6. Production release
+
+- [x] **6.1 Repo cleanup** — removed the 3 unused backup GLBs (~10 MB);
+  `assets/` now ships only `sport-motorcycle.glb` (re-download URLs kept in
+  task 0.2 above).
+- [x] **6.2 README.md** — stages table, features, run + GitHub Pages deploy
+  instructions, structure, tech, credits (vinish.dev CC BY 4.0), author Arif Tonoy.
+- [x] **6.3 LICENSE** — MIT for the site code (© 2026 Arif Tonoy) with an explicit
+  third-party-assets note for the CC BY 4.0 model.
+- [x] **6.4 Repo files** — `.gitignore` (OS/logs/editor), `robots.txt`.
+- [x] **6.5 SEO/social meta** — Twitter card tags added (title/description already
+  present), theme-color, favicon.
+- [x] **6.6 Final verification** — headless Chrome pass over all 6 stages,
+  zero JS exceptions.
+
+---
+
+## Key decisions
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Stack | HTML/CSS/JS + Three.js + GSAP | No build step; best fit for cinematic scroll site |
+| Bike model | vinish.dev sport motorcycle, CC BY 4.0, 85.5k tris | Highest quality with no login required; animation-ready nodes |
+| Model credit | Fine-print "3D model: vinish.dev, CC BY 4.0" in footer | CC BY requires attribution; user name is now the main branding |
+| Site author | **Arif Tonoy** — footer + page title | User request |
+| Bike name | APEX R9 (placeholder) | User chose "you invent a name" |
+| Meter text | Drafted by me | User reviews and replaces |
+| Scroll engine | GSAP ScrollTrigger scrub | Industry standard for scrollytelling; reversible animation |
