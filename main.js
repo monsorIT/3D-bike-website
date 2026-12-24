@@ -54,13 +54,16 @@ function initScene() {
     antialias: true,
     powerPreference: "high-performance",
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false; // updated once per frame in animate()
+  // (the mirror floor triggers a second render per frame — without this,
+  //  the 641k-triangle bike would be walked for shadows twice every frame)
 
   scene = new THREE.Scene();
   scene.background = BG;
@@ -82,7 +85,7 @@ function initScene() {
   const key = new THREE.DirectionalLight("#ffffff", 2.4);
   key.position.set(3.5, 6, 4);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(1024, 1024); // dark floor forgives the lower res — big GPU saving
   key.shadow.camera.near = 1;
   key.shadow.camera.far = 20;
   key.shadow.camera.left = -5;
@@ -383,6 +386,9 @@ function animate() {
   evaluateCamera(scrollP);
   idleLife(t, delta, scrollP);
 
+  // single shadow update per frame (see shadowMap.autoUpdate note in init)
+  if (renderer.shadowMap) renderer.shadowMap.needsUpdate = true;
+
   // Cinematic FOV: widen slightly at speed, compress on the cockpit close-up
   if (bike && !reduceMotion) {
     const meterIn = smooth01((scrollP - 0.50) / 0.10) * (1 - smooth01((scrollP - 0.70) / 0.10));
@@ -615,11 +621,17 @@ function onResize() {
    7b. Drag-to-rotate the bike (hero stage only, mouse devices)
 ------------------------------------------------------------ */
 function initDragRotate() {
-  if (!window.matchMedia("(pointer: fine)").matches || reduceMotion) return;
+  if (!window.matchMedia("(pointer: fine)").matches) return;
   const cursor = document.getElementById("cursor");
 
-  canvas.addEventListener("mousedown", (e) => {
-    if (e.button !== 0 || scrollP > 0.1) return; // hero stage only
+  // Attach to the document (not just the canvas) so the drag always starts,
+  // no matter which overlay element sits under the cursor. Interactive
+  // elements (links/buttons/nav/footer) are excluded.
+  document.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.pointerType === "touch") return;
+    if (scrollP > 0.1) return; // hero stage only
+    const t = e.target instanceof Element ? e.target : null;
+    if (t && t.closest("a, button, .site-header, .site-footer, .stage-indicator")) return;
     dragging = true;
     dragAnchor = e.clientX;
     rotVel = 0;
@@ -628,7 +640,7 @@ function initDragRotate() {
     cursor && cursor.classList.add("dragging");
   });
 
-  window.addEventListener("mousemove", (e) => {
+  window.addEventListener("pointermove", (e) => {
     if (!dragging) return;
     const dx = e.clientX - dragAnchor;
     dragAnchor = e.clientX;
@@ -636,16 +648,17 @@ function initDragRotate() {
     rotVel = THREE.MathUtils.clamp(dx * 0.008, -0.22, 0.22); // flick inertia
   });
 
-  window.addEventListener("mouseup", () => {
-    if (!dragging) return;
+  window.addEventListener("pointerup", (e) => {
+    if (!dragging || e.pointerType === "touch") return;
     dragging = false;
     document.body.classList.remove("dragging");
     cursor && cursor.classList.remove("dragging");
   });
 
   // Double-click: glide back to the hero angle
-  canvas.addEventListener("dblclick", () => {
+  document.addEventListener("dblclick", (e) => {
     if (scrollP > 0.1) return;
+    if (e.target instanceof Element && e.target.closest("a, button")) return;
     resetLerp = true;
     rotVel = 0;
   });
@@ -653,7 +666,11 @@ function initDragRotate() {
   // Show the sprocket ring in accent color when a grab is possible
   document.addEventListener("mouseover", (e) => {
     if (!(e.target instanceof Element) || !cursor) return;
-    cursor.classList.toggle("grabbable", e.target === canvas && scrollP < 0.1);
+    cursor.classList.toggle(
+      "grabbable",
+      scrollP < 0.1 &&
+        !(e.target.closest("a, button, .site-header, .site-footer, .stage-indicator"))
+    );
   });
 }
 let dragAnchor = 0;

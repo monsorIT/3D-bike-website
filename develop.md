@@ -132,6 +132,27 @@ plays forward AND backward with the scrollbar.
   camera etc.) always meets the bike where it expects it. Touch devices
   unaffected (page scroll). Verified via scripted drag events (screenshot showed
   the bike rotated from its default hero angle).
+- [x] **3.11 Drag reliability fix** (user reported drag not working) —
+  listeners moved from canvas `mousedown`/`mousemove` to document
+  `pointerdown`/`pointermove`/`pointerup` so the drag starts regardless of
+  which overlay element is under the cursor; links/buttons/nav/footer excluded.
+  OS reduce-motion no longer disables dragging (only the inertia glide is
+  affected by it). If a stale cached `main.js` was the cause on the user's
+  machine, a hard refresh (Ctrl+Shift+R) picks this up.
+  **Root cause confirmed by hit-test:** `elementFromPoint` at the drag point
+  returns the `.scroll-track` container (not the canvas), so the original
+  canvas-attached `mousedown` never fired for real clicks. Document-level
+  pointer listeners receive these events via bubbling — verified with a
+  simulated drag through the real target path (screenshot: bike rotated).
+- [x] **4.4 Performance pass** (user reported slowdown "after the cursor change")
+  — diagnosed: the cursor adds two composited layers + one tiny rAF loop
+  (negligible). The real cost arrived with the 641k-triangle model: main render
+  + mirror pass + shadow pass ≈ 1.9M tris/frame. Applied:
+  1. pixel ratio capped 2 → **1.5** (fewer fragment shading pixels)
+  2. shadow map 2048 → **1024** (dark floor forgives it)
+  3. **single shadow update per frame** (`shadowMap.autoUpdate = false` +
+     `needsUpdate = true` per RAF) — previously shadows re-rendered for the
+     mirror camera AND the main camera every frame
 
 ## 4. Polish & robustness
 
