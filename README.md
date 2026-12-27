@@ -60,11 +60,27 @@ Works on Netlify / Vercel / Cloudflare Pages as-is (drag & drop the folder).
 ## Structure
 
 ```
-├── index.html                    # page + 6 scroll stages
-├── style.css                     # theme, layout, overlays, cursor
-├── main.js                       # Three.js scene + scroll choreography
-├── assets/sports_bike.glb        # the bike (Futurealiti, CC BY 4.0, 34.6 MB)
-├── develop.md                    # full development log / task board
+├── index.html                 # page markup + 6 scroll stages
+├── css/                       # styles, split by concern
+│   ├── base.css               # design tokens, reset, canvas
+│   ├── loader.css             # boot loading screen
+│   ├── header.css             # brand + stage-aware navigation
+│   ├── stages.css             # the six stages, specs, marquee, CTA, footer
+│   ├── fx.css                 # overlays, HUD, custom cursor, fallback
+│   └── responsive.css         # breakpoints + reduced motion
+├── js/                        # ES modules, no build step
+│   ├── main.js                # boot, render loop, resize, fallback
+│   ├── config.js              # tunable constants (stages, facing, DPR cap)
+│   ├── state.js               # shared mutable state
+│   ├── dom.js                 # all DOM references
+│   ├── scene.js               # renderer, lights, mirror floor, ring, dust
+│   ├── bike.js                # GLB loading + auto-fit (scale & grounding)
+│   ├── camera-rig.js          # scroll-driven camera keyframes
+│   ├── motion.js              # idle life + drag-to-rotate
+│   ├── ui.js                  # HUD, GSAP text, smooth scroll, count-ups
+│   └── cursor.js              # bike-themed custom cursor
+├── assets/sports_bike.glb     # the bike (Futurealiti, CC BY 4.0, 34.6 MB)
+├── develop.md                 # full development log / task board
 └── robots.txt
 ```
 

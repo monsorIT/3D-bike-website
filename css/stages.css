@@ -1,0 +1,298 @@
+/* ============================================================
+   APEX R9 — stages.css
+   Scroll track, the six content stages, spec grid, marquee, CTA
+   ============================================================ */
+
+/* ---------- Scroll track & stages ---------- */
+.scroll-track { position: relative; z-index: 5; }
+
+.stage {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.stage a { pointer-events: auto; }
+
+.stage-content {
+  width: min(680px, 88vw);
+  padding: 0 clamp(1.2rem, 4vw, 3rem);
+  position: relative;
+}
+
+/* Soft dark vignette behind text — separates white type from the white bike
+   without a hard panel, keeps the studio-lighting feel */
+.stage-content::before {
+  content: "";
+  position: absolute;
+  inset: -22% -16%;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(8, 8, 11, 0.72) 0%,
+    rgba(8, 8, 11, 0.38) 45%,
+    transparent 72%
+  );
+  filter: blur(14px);
+  pointer-events: none;
+}
+
+/* Initial hidden state for JS-animated text (set via gsap, keep FOUC safe) */
+.stage-content > * { will-change: transform, opacity; }
+
+/* ---------- Shared type ---------- */
+.kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+  font-weight: 600;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+.line-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 5.4vw, 3.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  /* layered shadow keeps white type readable over the white fairing */
+  text-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.55),
+    0 4px 18px rgba(0, 0, 0, 0.65),
+    0 10px 60px rgba(0, 0, 0, 0.75);
+}
+
+.line-sub {
+  margin-top: 1.1rem;
+  font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+  line-height: 1.75;
+  color: rgba(248, 248, 250, 0.92);
+  max-width: 46ch;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 2px 14px rgba(0, 0, 0, 0.75), 0 4px 30px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Stage 1 · Hero ---------- */
+.stage-hero { text-align: center; }
+.hero-content { width: 100%; }
+
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.4rem, 13vw, 9.5rem);
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.6),
+    0 8px 30px rgba(0, 0, 0, 0.7),
+    0 18px 90px rgba(0, 0, 0, 0.85);
+}
+.hero-title span { color: var(--accent); }
+
+.hero-tagline {
+  margin-top: 1.2rem;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  color: #ffffff;
+  opacity: 0.92;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75), 0 4px 22px rgba(0, 0, 0, 0.7);
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  white-space: nowrap;
+}
+.scroll-hint span {
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(var(--accent), transparent);
+  animation: drop 1.6s ease-in-out infinite;
+}
+@keyframes drop {
+  0%, 100% { transform: scaleY(0.35); transform-origin: top; opacity: 0.4; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* ---------- Text alignment per stage ---------- */
+.stage-zoom .stage-content { text-align: left; }
+.stage-meter .stage-content { text-align: left; }
+.stage-specs .stage-content { text-align: center; width: min(900px, 92vw); }
+.stage-cta { text-align: center; }
+
+/* ---------- Feature chips (zoom) ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.6rem;
+}
+.chip {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(248, 248, 250, 0.85);
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgba(10, 10, 13, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+/* ---------- Mini stats (cockpit) ---------- */
+.mini-stats {
+  display: flex;
+  gap: clamp(1.2rem, 3vw, 2.6rem);
+  margin-top: 1.8rem;
+}
+.mini { display: flex; flex-direction: column; gap: 0.3rem; }
+.mini-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+  color: var(--ink);
+}
+.mini-label {
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(248, 248, 250, 0.75);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- Specs grid (performance) ---------- */
+.specs-grid {
+  margin-top: 2.4rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--hairline);
+  border: 1px solid var(--hairline);
+}
+
+.spec {
+  background: rgba(10, 10, 13, 0.72);
+  backdrop-filter: blur(6px);
+  padding: clamp(1.2rem, 2.6vw, 2.2rem) 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.spec-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 3.4vw, 2.6rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+.spec-value .unit {
+  font-size: 0.42em;
+  font-weight: 500;
+  color: var(--ink-dim);
+  margin-left: 0.25em;
+}
+.spec-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+/* ---------- Marquee ticker (bottom of performance stage) ---------- */
+.marquee {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--hairline);
+  padding: 0.9rem 0;
+  background: rgba(10, 10, 13, 0.5);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 26s linear infinite;
+}
+.marquee-track span {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  white-space: nowrap;
+  color: var(--ink-dim);
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- CTA ---------- */
+.cta-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  margin-top: 2rem;
+  padding: 1rem 2.8rem;
+  border: 1px solid var(--accent);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  background: var(--accent);
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s, transform 0.15s ease-out;
+}
+.cta-btn:hover {
+  background: transparent;
+  box-shadow: 0 0 40px rgba(232, 72, 63, 0.35);
+}
+.cta-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.5s ease;
+}
+.cta-btn:hover::after { left: 130%; }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1.2rem clamp(1.2rem, 4vw, 3rem);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+}
+.site-footer a { color: var(--ink-dim); }
+
+/* Fine-print license line (kept for CC BY 4.0 compliance) */
+.credit-model {
+  opacity: 0.45;
+  font-size: 0.6rem;
+}

@@ -1,0 +1,54 @@
+/* ============================================================
+   APEX R9 — loader.css
+   Boot loading screen (brand, progress bar, byline)
+   ============================================================ */
+
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.7s ease;
+}
+#loader.done { opacity: 0; pointer-events: none; }
+
+.loader-inner { text-align: center; width: min(320px, 70vw); }
+
+.loader-brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  letter-spacing: 0.35em;
+  margin-bottom: 1.4rem;
+}
+.loader-brand span { color: var(--accent); }
+
+.loader-bar {
+  height: 2px;
+  background: var(--hairline);
+  overflow: hidden;
+}
+.loader-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.loader-pct {
+  margin-top: 0.8rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.25em;
+  color: var(--ink-dim);
+}
+
+.loader-by {
+  margin-top: 1.6rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
