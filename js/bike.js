@@ -8,6 +8,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { state } from "./state.js";
 import { buildCameraKeyframes } from "./camera-rig.js";
 import { setProgress } from "./ui.js";
+import { dom } from "./dom.js";
 
 const BIKE_URL = "assets/sports_bike.glb";
 
@@ -20,8 +21,7 @@ export function loadBike(onReady) {
   const gltfLoader = new GLTFLoader(manager);
 
   manager.onLoad = () => {
-    dom.loaderFill.style.width = "100%";
-    dom.loaderPct.textContent = "100%";
+    setProgress(100);
     onReady();
   };
 

@@ -190,6 +190,21 @@ plays forward AND backward with the scrollbar.
   present), theme-color, favicon.
 - [x] **6.6 Final verification** — headless Chrome pass over all 6 stages,
   zero JS exceptions.
+- [x] **6.8 Professional file restructure** (user request) — the monolithic
+  `style.css` + `main.js` split into focused modules (no build step — native
+  ES modules):
+  - `css/`: base (tokens/reset) · loader · header · stages · fx (HUD/cursor)
+    · responsive (media queries)
+  - `js/`: config (constants) · state (shared mutable state) · dom (DOM refs)
+    · scene (renderer/lights/floor/ring/dust) · bike (GLB load + auto-fit) ·
+    camera-rig (keyframes/evaluation) · motion (idle life + drag) ·
+    ui (HUD/GSAP/smooth scroll/count-ups) · cursor · main (boot/render loop)
+  - Two integration bugs caught & fixed during verification: missing `dom`
+    re-export in main.js, missing `reduceMotion` import, and a leftover
+    `dom.` reference in bike.js's onLoad that blocked the loader dismissal
+  - Verified: all 10 modules pass syntax check, all 6 stages render,
+    0 runtime exceptions, HUD/indicator/nav correct
+  - README structure section updated to the new tree
 - [x] **6.7 Final code review (pre-push)** — main.js read end-to-end:
   - Fixed stale header comment (old model path), duplicate/confused section
     numbering, removed unused vars (`tmpB`, `track`), moved `dragAnchor` into globals
