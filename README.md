@@ -4,6 +4,11 @@ A cinematic, scroll-driven product website for a concept sports bike, built with
 **Three.js + GSAP ScrollTrigger + Lenis**. No build step, no frameworks — plain
 HTML/CSS/JS.
 
+| | |
+|---|---|
+| ![Hero](assets/preview/screen-hero.jpg) | ![Cockpit](assets/preview/screen-meter.jpg) |
+| ![Engine](assets/preview/screen-engine.jpg) | *Six scroll-driven stages, one continuous camera move.* |
+
 A 3D bike opens the page; scrolling brings it closer, dives into the cockpit's
 digital cluster, reveals the engine, then pulls back into a spec dossier and a
 final call-to-action — all fully reversible, scrubbed frame-by-frame to the
@@ -80,6 +85,7 @@ Works on Netlify / Vercel / Cloudflare Pages as-is (drag & drop the folder).
 │   ├── ui.js                  # HUD, GSAP text, smooth scroll, count-ups
 │   └── cursor.js              # bike-themed custom cursor
 ├── assets/sports_bike.glb     # the bike (Futurealiti, CC BY 4.0, 34.6 MB)
+├── assets/preview/            # social preview (og:image) + README screenshots
 ├── develop.md                 # full development log / task board
 └── robots.txt
 ```

@@ -190,6 +190,13 @@ plays forward AND backward with the scrollbar.
   present), theme-color, favicon.
 - [x] **6.6 Final verification** — headless Chrome pass over all 6 stages,
   zero JS exceptions.
+- [x] **6.7 Social sharing preview** (user request) — fresh stage screenshots
+  captured; `assets/preview/og-hero.jpg` (1200×630, 55 KB) wired into
+  `og:image`/`og:image:*`/`twitter:image`/`twitter:card: summary_large_image`
+  with an alt text and a deploy note about switching to an absolute URL;
+  README now opens with a hero/cockpit/engine screenshot table.
+  Remaining relative-URL caveat: replace with absolute URL once the final
+  GitHub Pages address is known.
 - [x] **6.8 Professional file restructure** (user request) — the monolithic
   `style.css` + `main.js` split into focused modules (no build step — native
   ES modules):
@@ -205,7 +212,7 @@ plays forward AND backward with the scrollbar.
   - Verified: all 10 modules pass syntax check, all 6 stages render,
     0 runtime exceptions, HUD/indicator/nav correct
   - README structure section updated to the new tree
-- [x] **6.7 Final code review (pre-push)** — main.js read end-to-end:
+- [x] **6.9 Final code review (pre-push)** — main.js read end-to-end:
   - Fixed stale header comment (old model path), duplicate/confused section
     numbering, removed unused vars (`tmpB`, `track`), moved `dragAnchor` into globals
   - Nav active-state updated in the render loop (removed the 300 ms `setInterval`)
