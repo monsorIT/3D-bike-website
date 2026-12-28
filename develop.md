@@ -45,9 +45,13 @@ Stack: **Plain HTML/CSS/JS + Three.js + GSAP ScrollTrigger + Lenis** (no build s
   - Robustness added in `main.js`: auto-normalize scale to ~2 m length and
     auto-ground the model (lowest point → y = 0) — works for any future swap
   - Old model kept: `assets/sport-motorcycle.glb` (rollback = one-line change)
-- [ ] **0.5 Optional: web-optimize the new model** — 34.6 MB is heavy; mesh
-  compression (gltfpack / Draco) could cut geometry substantially. Only if
-  load time feels too slow on real connections.
+- [x] **0.5 Web-optimize the bike model** — done with `gltfpack` (meshopt):
+  **34.6 MB → 13.3 MB (-61%)**, geometry NOT simplified (all 641,501 triangles
+  kept) — positions/normals/uvs quantized + compressed. `js/bike.js` now wires
+  `MeshoptDecoder` from three's addons. Visually verified identical across
+  hero/cockpit stages. Original uncompressed file kept outside the repo at
+  `/tmp/opencode/sports_bike-ORIGINAL.glb` (user also has their own download);
+  the old low-poly `sport-motorcycle.glb` remains in-repo as rollback.
 
 ## 1. Project scaffold
 

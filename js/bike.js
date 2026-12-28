@@ -5,6 +5,7 @@
 
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { state } from "./state.js";
 import { buildCameraKeyframes } from "./camera-rig.js";
 import { setProgress } from "./ui.js";
@@ -19,6 +20,8 @@ const ANIMATION_NODES = ["Body", "Fork", "Wheel_Front", "Wheel_Rear", "Swingarm"
 export function loadBike(onReady) {
   const manager = new THREE.LoadingManager();
   const gltfLoader = new GLTFLoader(manager);
+  // The GLB ships meshopt-compressed (~13 MB vs 34.6 MB raw)
+  gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 
   manager.onLoad = () => {
     setProgress(100);

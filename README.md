@@ -54,6 +54,9 @@ python3 -m http.server 8000
 Any static file server works (`npx serve`, VS Code Live Server, …).
 A server is required because the model loads via `fetch`.
 
+> The bike model ships **meshopt-compressed** (34.6 MB → 13.3 MB, geometry
+> untouched) — decoded in-browser by `MeshoptDecoder`, wired in `js/bike.js`.
+
 ## Deploy (GitHub Pages)
 
 1. Push this repository to GitHub.
@@ -84,7 +87,7 @@ Works on Netlify / Vercel / Cloudflare Pages as-is (drag & drop the folder).
 │   ├── motion.js              # idle life + drag-to-rotate
 │   ├── ui.js                  # HUD, GSAP text, smooth scroll, count-ups
 │   └── cursor.js              # bike-themed custom cursor
-├── assets/sports_bike.glb     # the bike (Futurealiti, CC BY 4.0, 34.6 MB)
+├── assets/sports_bike.glb     # the bike (Futurealiti, CC BY 4.0, 13.3 MB meshopt-compressed)
 ├── assets/preview/            # social preview (og:image) + README screenshots
 ├── develop.md                 # full development log / task board
 └── robots.txt
