@@ -1,0 +1,3 @@
+# GitHub Pages: serve files as-is (skip Jekyll processing)
+# Standard practice for static WebGL/GLB sites — prevents any asset
+# path surprises on deploy.

@@ -216,6 +216,14 @@ plays forward AND backward with the scrollbar.
   - Verified: all 10 modules pass syntax check, all 6 stages render,
     0 runtime exceptions, HUD/indicator/nav correct
   - README structure section updated to the new tree
+- [x] **6.10 Go-live touches** (pre-Pages small fixes, user request):
+  - README "Run locally" corrected (`cd 3D-bike-website`, clone command added)
+  - **Live demo link** added at the top of the README
+  - og:image/twitter:image/og:url switched to the **absolute Pages URL**
+    (https://monsorit.github.io/3D-bike-website/) — scrapers now render the
+    full preview card everywhere
+  - `.nojekyll` added so GitHub Pages serves assets as-is
+  - README deploy section rewritten to the one-click Pages setup
 - [x] **6.9 Final code review (pre-push)** — main.js read end-to-end:
   - Fixed stale header comment (old model path), duplicate/confused section
     numbering, removed unused vars (`tmpB`, `track`), moved `dragAnchor` into globals

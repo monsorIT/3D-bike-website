@@ -1,5 +1,7 @@
 # APEX R9 — 3D Scroll Experience
 
+🔗 **[Live demo → https://monsorit.github.io/3D-bike-website/](https://monsorit.github.io/3D-bike-website/)**
+
 A cinematic, scroll-driven product website for a concept sports bike, built with
 **Three.js + GSAP ScrollTrigger + Lenis**. No build step, no frameworks — plain
 HTML/CSS/JS.
@@ -46,7 +48,8 @@ scrollbar.
 ## Run locally
 
 ```bash
-cd apex-r9        # this folder
+git clone https://github.com/monsorIT/3D-bike-website.git
+cd 3D-bike-website
 python3 -m http.server 8000
 # open http://localhost:8000
 ```
@@ -59,9 +62,10 @@ A server is required because the model loads via `fetch`.
 
 ## Deploy (GitHub Pages)
 
-1. Push this repository to GitHub.
-2. Settings → Pages → Source: `main` branch, `/ (root)`.
-3. Done — the site serves at `https://<user>.github.io/<repo>/`.
+Enabled via: Settings → Pages → Source: **Deploy from a branch** →
+Branch: **main**, Folder: **/ (root)** → Save.
+
+Live at: **https://monsorit.github.io/3D-bike-website/**
 
 Works on Netlify / Vercel / Cloudflare Pages as-is (drag & drop the folder).
 
