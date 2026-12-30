@@ -224,6 +224,13 @@ plays forward AND backward with the scrollbar.
     full preview card everywhere
   - `.nojekyll` added so GitHub Pages serves assets as-is
   - README deploy section rewritten to the one-click Pages setup
+- [x] **6.11 LIVE 🚀** — Pages build was configured but never triggered
+  (zero workflow runs despite settings being saved — Save button disabled).
+  Fixed with an empty "Trigger GitHub Pages build" commit (a59c193) →
+  "pages build and deployment" ran green → **site live at
+  https://monsorit.github.io/3D-bike-website/** — verified end-to-end:
+  index, all 10 JS modules, CSS, the 13.3 MB GLB and the og:image all
+  return 200 with correct content.
 - [x] **6.9 Final code review (pre-push)** — main.js read end-to-end:
   - Fixed stale header comment (old model path), duplicate/confused section
     numbering, removed unused vars (`tmpB`, `track`), moved `dragAnchor` into globals
